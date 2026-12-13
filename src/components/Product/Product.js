@@ -1,11 +1,13 @@
 import styles from './Product.module.css'
 import Header from '../Header/Header'
 import useTelegram from '../../hooks/useTelegram';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import CartService from '../../services/cartService';
 import useUser from '../../hooks/useUser';
 import { apiUrl } from '../../api';
+import { categoryBreadcrumbs } from '../../catalog';
+import useCatalogBack from '../../hooks/useCatalogBack';
 
 function Product() {
     const [cartData, setCartData] = useState(CartService({isUpdate: false, isInit: false}))
@@ -28,11 +30,9 @@ function Product() {
     const [buttonLabel, setButtonLabel] = useState(initButtonLabel());
     const [buttonStyle, setButtonStyle] = useState(styles.BuyButton);
 
-    const {tg, initData} = useTelegram();
-    const navigate = useNavigate();
-
-    tg.onEvent('backButtonClicked', () => navigate('/home/categories/' + category_id, {state: category_id}));
-    tg.BackButton.show();
+    const {initData} = useTelegram();
+    const path = categoryBreadcrumbs(category_id);
+    useCatalogBack(path[path.length - 1].to);
   
     const fetchData = () => {
         fetch(apiUrl("/carts/add"), { method:'POST',headers: {
@@ -76,21 +76,6 @@ function Product() {
         })
     }
 
-    const categories = {
-        6: 'Ароматизаторы',
-        1: 'JUUL Type',
-        2: 'Pod Системы',
-        3: 'Аккумуляторы',
-        4: 'Аксессуары',
-        5: 'Жевательный табак',
-        7: 'Одноразовые системы',
-        8: 'Расходники',
-        9: 'Устройства'
-      }
-    var path = ['Главная']
-    if (category_id < 500) {
-        path = ['Главная', 'Каталог', categories[category_id]]
-    }
     const current = item.name;
 
     return (

@@ -1,13 +1,13 @@
 import styles from './CategoryItem.module.css';
 import useTelegram from '../../../../hooks/useTelegram';
-import {Link, useLocation} from 'react-router-dom'
+import {Link, useParams} from 'react-router-dom'
 import CartService from '../../../../services/cartService';
 import { useState } from 'react';
 import useUser from '../../../../hooks/useUser';
 import { apiUrl } from '../../../../api';
 
 function CategoryItem({item, producerName, cartData, setCartData}) {
-  const category_id = useLocation().state;
+  const category_id = Number(useParams().id);
 
   const user_data = useUser(false)
 

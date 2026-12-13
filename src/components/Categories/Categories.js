@@ -1,31 +1,29 @@
 import CategoriesList from './CategoriesList/CategoriesList'
 import styles from './Categories.module.css'
-import useTelegram from '../../hooks/useTelegram';
-import { useNavigate } from 'react-router-dom';
 import Header from '../Header/Header';
 // import SearchItem from '../Home/SearchItem/SearchItem';
 import useUser from '../../hooks/useUser';
 import CartService from '../../services/cartService';
 import { useState } from 'react';
+import { categories, categoryBreadcrumbs } from '../../catalog';
+import useCatalogBack from '../../hooks/useCatalogBack';
 
-function Categories() {
+const rootCategories = categories.filter(category => category.parentId === undefined);
+
+function Categories({category, items = rootCategories}) {
   const [cartData, setCartData] = useState(CartService({isUpdate: false, isInit: false}))
 
-  const {tg} = useTelegram();
-  const navigate = useNavigate();
   const user_data = useUser(false)
 
-  tg.onEvent('backButtonClicked', () => navigate('/home'));
-  tg.BackButton.show();
-
-  const path = ['Главная']
-  const current = 'Каталог'
+  const breadcrumbs = categoryBreadcrumbs(category?.id);
+  const path = breadcrumbs.slice(0, -1);
+  useCatalogBack(path[path.length - 1].to);
 
   return (
     <div className={styles.Categories}>
-      <Header path={path} current={current} cartData={cartData}/>
+      <Header path={path} current={breadcrumbs[breadcrumbs.length - 1].text} cartData={cartData}/>
       {/* <SearchItem/> */}
-      <CategoriesList />
+      <CategoriesList items={items} />
     </div>
   );
 }

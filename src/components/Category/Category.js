@@ -3,7 +3,6 @@ import Header from '../Header/Header'
 import CategoryList from './CategoryList/CategoryList';
 import { RxMixerHorizontal } from "react-icons/rx";
 import useTelegram from '../../hooks/useTelegram';
-import { useLocation, useNavigate } from 'react-router-dom';
 import Toggle from '../Toggle/Toggle'
 import FilterModal from './FilterModal/FilterModal';
 import { useState, useEffect, useMemo } from 'react';
@@ -17,10 +16,12 @@ import './slider.css';
 import useUser from '../../hooks/useUser';
 import CartService from '../../services/cartService';
 import { apiUrl } from '../../api';
+import { categoryBreadcrumbs } from '../../catalog';
+import useCatalogBack from '../../hooks/useCatalogBack';
 
 var newState = [];
 
-function Category() {
+function Category({category}) {
   const [cartData, setCartData] = useState(CartService({isUpdate: false, isInit: false}))
 
   const user_data = useUser(false);
@@ -73,7 +74,7 @@ function Category() {
     {key: 9, value:true, name: '120ml'},
   ]);
 
-  const category_id = useLocation().state;
+  const category_id = category.id;
 
   const [modalActive, setModalActive] = useState(false);
 
@@ -85,25 +86,9 @@ function Category() {
     setData(data);
   };
 
-  const {tg, initData} = useTelegram();
-  const navigate = useNavigate();
-
-  tg.onEvent('backButtonClicked', () => navigate('/home/categories/'));
-  tg.BackButton.show();
-
-  const path = ['Главная', 'Каталог']
-  const current = {
-                    6: 'Ароматизаторы',
-                    1: 'JUUL Type',
-                    2: 'Pod Системы',
-                    3: 'Аккумуляторы',
-                    4: 'Аксессуары',
-                    5: 'Жевательный табак',
-                    7: 'Одноразовые системы',
-                    8: 'Расходники',
-                    9: 'Устройства',
-                    10: 'Атомайзеры'
-                  };
+  const {initData} = useTelegram();
+  const path = categoryBreadcrumbs(category_id).slice(0, -1);
+  useCatalogBack(path[path.length - 1].to);
 
   function addValueToList(key, value, name) {
     //if the list is already created for the "key", then uses it
@@ -140,7 +125,7 @@ function Category() {
 
     fetch(apiUrl("/products/catalog/" + category_id + '?' + query), {method: 'GET', headers: {'Content-Type': 'application/json', 'Telegram-Data': initData,}})
       .then(response => {
-        return response.json()
+        return response.status === 404 ? [] : response.json()
       })
       .then(data => {
         setData(data);
@@ -275,7 +260,7 @@ function Category() {
       <div className={styles.MainBackground} >
         {/* <img className={styles.icon} src={process.env.PUBLIC_URL + '/assets/main_background.svg'} alt=''/> */}
       </div>
-      <Header path={path} current={current[category_id]} cartData={cartData}/>
+      <Header path={path} current={category.text} cartData={cartData}/>
       <div className={styles.filter}>
         <span className={styles.CategoriesLabel}>Все фильтры</span>
         <RxMixerHorizontal className={styles.MixerButton} onClick={() => setModalActive(true)} />      

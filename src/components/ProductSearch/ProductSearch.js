@@ -1,12 +1,14 @@
 import styles from './ProductSearch.module.css'
 import Header from '../Header/Header'
 import useTelegram from '../../hooks/useTelegram';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useState } from 'react';
 import useUser from '../../hooks/useUser';
 import CartService from '../../services/cartService';
 import { apiUrl } from '../../api';
+import { categoryBreadcrumbs } from '../../catalog';
+import useCatalogBack from '../../hooks/useCatalogBack';
 
 
 function ProductSearch() {
@@ -33,10 +35,8 @@ function ProductSearch() {
     const [buttonStyle, setButtonStyle] = useState(styles.BuyButton);
 
     const {tg, initData} = useTelegram();
-    const navigate = useNavigate();
-
-    tg.onEvent('backButtonClicked', () => navigate(category_id === -1 ? '/home/' : '/home/categories/' + category_id, {state: category_id}));
-    tg.BackButton.show();
+    const path = categoryBreadcrumbs(category_id);
+    useCatalogBack(path[path.length - 1].to);
 
     const fetchData = () => {
         var countItems = 0;
@@ -107,23 +107,6 @@ function ProductSearch() {
         fetchVariant();
     }, [])
 
-    const categories = {
-        6: 'Ароматизаторы',
-        1: 'JUUL Type',
-        2: 'Pod Системы',
-        3: 'Аккумуляторы',
-        4: 'Аксессуары',
-        5: 'Жевательный табак',
-        7: 'Одноразовые системы',
-        8: 'Расходники',
-        9: 'Устройства',
-        10: 'Атомайзеры'
-    }
-    
-    var path = ['Главная']
-    if (category_id !== -1) {
-        path = ['Главная', 'Каталог', categories[category_id]]
-    }
     // const current = item.name;
     const [current, setCurrent] = useState(item?.name)
 

@@ -5,12 +5,9 @@ import useTelegram from '../../../hooks/useTelegram';
 import axios from 'axios'
 import React from 'react'
 import CategoryGroup from './CategoryGroup/CategoryGroup';
-import { useLocation } from 'react-router-dom';
 
 
 function CategoryList({result, cartData, setCartData}) {
-  const category_id = useLocation().state;
-
   const {initData} = useTelegram();
 
   return (
